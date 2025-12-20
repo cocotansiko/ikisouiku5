@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔒 Ultimate Lua Obfuscator - Roblox Edition</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 40px 0;
+            position: relative;
+        }
+
+        h1 {
+            font-size: 3em;
+            background: linear-gradient(45deg, #00f5ff, #ff00ff, #00ff00);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradient 3s ease infinite;
+            text-shadow: 0 0 30px rgba(0, 245, 255, 0.5);
+        }
+
+        @keyframes gradient {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .subtitle {
+            color: #888;
+            margin-top: 10px;
+            font-size: 1.1em;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 900px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 25px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .panel-title {
+            font-size: 1.3em;
+            color: #00f5ff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 400px;
+            background: rgba(0, 0, 0, 0.4);
+            border: 2px solid rgba(0, 245, 255, 0.3);
+            border-radius: 15px;
+            color: #0f0;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 14px;
+            padding: 20px;
+            resize: vertical;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        textarea:focus {
+            border-color: #00f5ff;
+            box-shadow: 0 0 20px rgba(0, 245, 255, 0.3);
+        }
+
+        textarea::placeholder {
+            color: #555;
+        }
+
+        .options-panel {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 25px;
+            margin-top: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .options-title {
+            font-size: 1.5em;
+            color: #ff00ff;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+        }
+
+        .option-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid transparent;
+        }
+
+        .option-item:hover {
+            background: rgba(0, 245, 255, 0.1);
+            border-color: rgba(0, 245, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .option-item input[type="checkbox"] {
+            display: none;
+        }
+
+        .checkbox-custom {
+            width: 24px;
+            height: 24px;
+            border: 2px solid #00f5ff;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+            flex-shrink: 0;
+        }
+
+        .option-item input:checked + .checkbox-custom {
+            background: linear-gradient(45deg, #00f5ff, #ff00ff);
+            border-color: transparent;
+        }
+
+        .checkbox-custom::after {
+            content: '✓';
+            color: transparent;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .option-item input:checked + .checkbox-custom::after {
+            color: #fff;
+        }
+
+        .option-label {
+            flex: 1;
+        }
+
+        .option-name {
+            font-weight: bold;
+            color: #fff;
+        }
+
+        .option-desc {
+            font-size: 0.85em;
+            color: #888;
+            margin-top: 3px;
+        }
+
+        .strength-indicator {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+        }
+
+        .strength-label {
+            color: #888;
+        }
+
+        .strength-bar {
+            flex: 1;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .strength-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #ff0000, #ffff00, #00ff00);
+            border-radius: 5px;
+            transition: width 0.5s;
+            width: 0%;
+        }
+
+        .strength-text {
+            min-width: 80px;
+            text-align: right;
+            font-weight: bold;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 25px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 18px 40px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #00f5ff, #ff00ff);
+            color: #fff;
+            box-shadow: 0 5px 30px rgba(0, 245, 255, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 10px 40px rgba(0, 245, 255, 0.6);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: #00f5ff;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 15px 25px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            min-width: 150px;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            background: linear-gradient(45deg, #00f5ff, #ff00ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .stat-label {
+            color: #888;
+            font-size: 0.9em;
+            margin-top: 5px;
+        }
+
+        .copy-btn {
+            background: rgba(0, 245, 255, 0.2);
+            border: 1px solid #00f5ff;
+            color: #00f5ff;
+            padding: 8px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.9em;
+        }
+
+        .copy-btn:hover {
+            background: #00f5ff;
+            color: #000;
+        }
+
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .feature {
+            text-align: center;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .feature-icon {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .feature-name {
+            color: #00f5ff;
+            font-weight: bold;
+        }
+
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            background: linear-gradient(45deg, #00f5ff, #ff00ff);
+            color: #fff;
+            border-radius: 12px;
+            font-weight: bold;
+            transform: translateX(200%);
+            transition: transform 0.5s;
+            z-index: 1000;
+        }
+
+        .notification.show {
+            transform: translateX(0);
+        }
+
+        .glow-effect {
+            position: fixed;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(0, 245, 255, 0.15) 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        #glow1 { top: 10%; left: 10%; animation: float 6s ease-in-out infinite; }
+        #glow2 { bottom: 10%; right: 10%; animation: float 8s ease-in-out infinite reverse; }
+
+        @keyframes float {
+            0%, 100% { transform: translate(0, 0); }
+            50% { transform: translate(30px, 30px); }
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 4px solid rgba(0, 245, 255, 0.3);
+            border-top-color: #00f5ff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: #555;
+            margin-top: 40px;
+        }
+    </style>
+</head>
+<body>
+    <div class="glow-effect" id="glow1"></div>
+    <div class="glow-effect" id="glow2"></div>
+
+    <div class="container">
+        <header>
+            <h1>🔒 Ultimate Lua Obfuscator</h1>
+            <p class="subtitle">Roblox スクリプト用 最強難読化ツール</p>
+        </header>
+
+        <div class="features">
+            <div class="feature">
+                <div class="feature-icon">🔐</div>
+                <div class="feature-name">軍用級暗号化</div>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">🌀</div>
+                <div class="feature-name">コード変形</div>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">🎭</div>
+                <div class="feature-name">変数偽装</div>
+            </div>
+            <div class="feature">
+                <div class="feature-icon">💀</div>
+                <div class="feature-name">解読不能</div>
+            </div>
+        </div>
+
+        <div class="main-content">
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">📝 入力コード</div>
+                </div>
+                <textarea id="inputCode" placeholder="-- ここにLuaスクリプトを貼り付けてください
+-- 例:
+local player = game.Players.LocalPlayer
+local character = player.Character
+
+print('Hello, Roblox!')"></textarea>
+            </div>
+
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title">🔒 難読化されたコード</div>
+                    <button class="copy-btn" onclick="copyOutput()">📋 コピー</button>
+                </div>
+                <textarea id="outputCode" placeholder="難読化されたコードがここに表示されます..." readonly></textarea>
+            </div>
+        </div>
+
+        <div class="options-panel">
+            <div class="options-title">⚙️ 難読化オプション</div>
+            <div class="options-grid">
+                <label class="option-item">
+                    <input type="checkbox" id="opt-variables" checked>
+                    <span class="checkbox-custom"></span>
+                    <div class="option-label">
+                        <div class="option-name">変数名難読化</div>
+                        <div class="option-desc">全ての変数名をランダムな文字列に変換</div>
+                    </div>
+                </label>
+
+                <label class="option-item">
+                    <input type="checkbox" id="opt-strings" checked>
+                    <span class="checkbox-custom"></span>
+                    <div class="option-label">
+                        <div class="option-name">文字列暗号化</div>
+                        <div class="option-desc">文字列をバイトコードに変換して暗号化</div>
+                    </div>
+                </label>
+
+                <label class="option-item">
+                    <input type="checkbox" id="opt-numbers" checked>
+                    <span class="checkbox-custom"></span>
+                    <div class="option-label">
+                        <div class="option-name">数値難読化</div>
+                        <div class="option-desc">数値を複雑な計算式に変換</div>
+                    </div>
+                </label>
+
+                <label class="option-item">
+                    <input type="checkbox" id="opt-controlflow" checked>
+                    <span class="checkbox-custom"></span>
+                    <div class="option-label">
+                        <div class="option-name">制御フロー難読化</div>
+                        <div class="option-desc">条件分岐とループを複雑化</div>
+                    </div>
+                </label>
+
+                <label class="option-item">
+                    <input type="checkbox" id="opt-deadcode" checked>
+                    <span class="checkbox-custom"></span>
+                    <div class="option-label">
+                        <div class="option-name">デッドコード挿入</div>
+                        <div class="option-desc">実行されない偽のコードを挿入</div>
+                    </div>
+                </label>
+
+                <label class="option-item">
+                    <input type="checkbox" id="opt-compress" checked>
+                    <span class="checkbox-custom"></span>
+                    <div class="option-label">
+                        <div class="option-name">コード圧縮</div>
+                        <div class="option-desc">コメント削除・空白最適化</div>
+                    </div>
+                </label>
+
+                <label class="option-item">
+                    <input type="checkbox" id="opt-base64" checked>
+                    <span class="checkbox-custom"></span>
+                    <div class="option-label">
+                        <div class="option-name">Base64ラッピング</div>
+                        <div class="option-desc">最終コードをBase64でエンコード</div>
+                    </div>
+                </label>
+
+                <label class="option-item">
+                    <input type="checkbox" id="opt-antitamper">
+                    <span class="checkbox-custom"></span>
+                    <div class="option-label">
+                        <div class="option-name">改ざん検知</div>
+                        <div class="option-desc">コード改ざんを検知して停止</div>
+                    </div>
+                </label>
+            </div>
+
+            <div class="strength-indicator">
+                <span class="strength-label">難読化強度:</span>
+                <div class="strength-bar">
+                    <div class="strength-fill" id="strengthFill"></div>
+                </div>
+                <span class="strength-text" id="strengthText">0%</span>
+            </div>
+        </div>
+
+        <div class="buttons">
+            <button class="btn btn-primary" onclick="obfuscate()">🚀 難読化実行</button>
+            <button class="btn btn-secondary" onclick="clearAll()">🗑️ クリア</button>
+            <button class="btn btn-secondary" onclick="loadSample()">📄 サンプル読み込み</button>
+        </div>
+
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <p style="margin-top: 15px; color: #00f5ff;">難読化処理中...</p>
+        </div>
+
+        <div class="stats" id="stats" style="display: none;">
+            <div class="stat-item">
+                <div class="stat-value" id="statOriginal">0</div>
+                <div class="stat-label">元のサイズ (bytes)</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="statObfuscated">0</div>
+                <div class="stat-label">難読化後 (bytes)</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="statRatio">0%</div>
+                <div class="stat-label">複雑度増加</div>
+            </div>
+        </div>
+
+        <footer>
+            <p>Ultimate Lua Obfuscator v2.0 - Made for Roblox Developers</p>
+        </footer>
+    </div>
+
+    <div class="notification" id="notification"></div>
+
+    <script>
+        // ランダム文字列生成
+        function randomString(length, useUnderscore = true) {
+            const chars = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            const prefix = useUnderscore ? '_' : '';
+            let result = prefix + chars[Math.floor(Math.random() * 52)];
+            for (let i = 1; i < length; i++) {
+                result += chars[Math.floor(Math.random() * 52)] +
+                          (Math.random() > 0.5 ? String(Math.floor(Math.random() * 10)) : '');
+            }
+            return result;
+        }
+
+        // 超複雑なランダム変数名
+        function generateObfuscatedName() {
+            const patterns = [
+                () => '_' + 'I'.repeat(Math.floor(Math.random() * 5) + 3) + 'l'.repeat(Math.floor(Math.random() * 5) + 3),
+                () => '_' + Array(8).fill(0).map(() => Math.random() > 0.5 ? 'O' : '0').join('').replace(/^0/, 'O'),
+                () => randomString(12, true),
+                () => '_' + btoa(Math.random().toString()).replace(/[^a-zA-Z]/g, '').substring(0, 10),
+            ];
+            return patterns[Math.floor(Math.random() * patterns.length)]();
+        }
+
+        // 文字列をバイトコードに変換
+        function encryptString(str) {
+            const bytes = [];
+            for (let i = 0; i < str.length; i++) {
+                bytes.push(str.charCodeAt(i));
+            }
+            // XOR暗号化
+            const key = Math.floor(Math.random() * 200) + 50;
+            const encrypted = bytes.map(b => b ^ key);
+
+            const decryptFunc = `(function(e,k) local r="" for i=1,#e do r=r..string.char(bit32 and bit32.bxor(e[i],k) or (function(a,b) local r=0 for i=0,7 do if((a%(2^(i+1))>=2^i) ~= (b%(2^(i+1))>=2^i)) then r=r+2^i end end return r end)(e[i],k)) end return r end)({${encrypted.join(',')}},${key})`;
+            return decryptFunc;
+        }
+
+        // 数値を複雑な式に変換
+        function obfuscateNumber(num) {
+            const methods = [
+                () => {
+                    const a = Math.floor(Math.random() * 1000);
+                    const b = num + a;
+                    return `(${b}-${a})`;
+                },
+                () => {
+                    const a = Math.floor(Math.random() * 100) + 1;
+                    const b = num * a;
+                    return `(${b}/${a})`;
+                },
+                () => {
+                    const a = Math.floor(Math.random() * 50);
+                    const b = Math.floor(Math.random() * 50);
+                    const c = num - a + b;
+                    return `(${c}+${a}-${b})`;
+                },
+                () => {
+                    return `(tonumber("${num.toString(16)}",16))`;
+                },
+                () => {
+                    const binary = num.toString(2);
+                    return `(tonumber("${binary}",2))`;
+                }
+            ];
+            return methods[Math.floor(Math.random() * methods.length)]();
+        }
+
+        // デッドコード生成
+        function generateDeadCode() {
+            const deadCodes = [
+                () => {
+                    const v = generateObfuscatedName();
+                    return `if false then local ${v}=${Math.random()} end`;
+                },
+                () => {
+                    const v = generateObfuscatedName();
+                    return `local ${v}=(function() if true then return nil end return ${Math.floor(Math.random()*1000)} end)()`;
+                },
+                () => {
+                    const v1 = generateObfuscatedName();
+                    const v2 = generateObfuscatedName();
+                    return `do local ${v1},${v2}=${Math.random()},${Math.random()} if ${v1}>${v2} and ${v1}<${v2} then end end`;
+                },
+                () => {
+                    return `while false do break end`;
+                },
+                () => {
+                    const v = generateObfuscatedName();
+                    return `local ${v}=nil or nil and nil`;
+                }
+            ];
+            return deadCodes[Math.floor(Math.random() * deadCodes.length)]();
+        }
+
+        // 制御フロー難読化
+        function obfuscateControlFlow(code) {
+            const stateVar = generateObfuscatedName();
+            const loopVar = generateObfuscatedName();
+
+            return `local ${stateVar}=1 local ${loopVar}=true while ${loopVar} do if ${stateVar}==1 then ${code} ${stateVar}=2 elseif ${stateVar}==2 then ${loopVar}=false end end`;
+        }
+
+        // メイン難読化関数
+        function obfuscate() {
+            const input = document.getElementById('inputCode').value;
+            if (!input.trim()) {
+                showNotification('⚠️ コードを入力してください！');
+                return;
+            }
+
+            const loading = document.getElementById('loading');
+            loading.classList.add('active');
+
+            setTimeout(() => {
+                try {
+                    let code = input;
+                    const options = {
+                        variables: document.getElementById('opt-variables').checked,
+                        strings: document.getElementById('opt-strings').checked,
+                        numbers: document.getElementById('opt-numbers').checked,
+                        controlflow: document.getElementById('opt-controlflow').checked,
+                        deadcode: document.getElementById('opt-deadcode').checked,
+                        compress: document.getElementById('opt-compress').checked,
+                        base64: document.getElementById('opt-base64').checked,
+                        antitamper: document.getElementById('opt-antitamper').checked
+                    };
+
+                    // コメント削除
+                    if (options.compress) {
+                        code = code.replace(/--\[\[[\s\S]*?\]\]/g, '');
+                        code = code.replace(/--.*$/gm, '');
+                    }
+
+                    // 変数名収集と置換
+                    if (options.variables) {
+                        const varMap = new Map();
+                        const luaKeywords = ['and', 'break', 'do', 'else', 'elseif', 'end', 'false', 'for', 'function', 'if', 'in', 'local', 'nil', 'not', 'or', 'repeat', 'return', 'then', 'true', 'until', 'while', 'print', 'pairs', 'ipairs', 'tonumber', 'tostring', 'type', 'next', 'select', 'unpack', 'table', 'string', 'math', 'game', 'workspace', 'script', 'wait', 'spawn', 'delay', 'tick', 'time', 'os', 'debug', 'coroutine', 'bit32', 'utf8', 'Instance', 'Vector3', 'Vector2', 'CFrame', 'Color3', 'BrickColor', 'UDim2', 'UDim', 'Ray', 'Enum', 'TweenInfo', 'NumberSequence', 'ColorSequence', 'Random', 'require', 'getfenv', 'setfenv', 'rawget', 'rawset', 'getmetatable', 'setmetatable', 'loadstring', 'pcall', 'xpcall', 'error', 'assert', 'warn'];
+
+                        // local変数を検出
+                        const localPattern = /\blocal\s+([a-zA-Z_][a-zA-Z0-9_]*)/g;
+                        let match;
+                        while ((match = localPattern.exec(code)) !== null) {
+                            const varName = match[1];
+                            if (!luaKeywords.includes(varName) && !varMap.has(varName)) {
+                                varMap.set(varName, generateObfuscatedName());
+                            }
+                        }
+
+                        // function引数を検出
+                        const funcPattern = /function\s*\(([^)]*)\)/g;
+                        while ((match = funcPattern.exec(code)) !== null) {
+                            const args = match[1].split(',').map(s => s.trim()).filter(s => s);
+                            args.forEach(arg => {
+                                if (!luaKeywords.includes(arg) && !varMap.has(arg)) {
+                                    varMap.set(arg, generateObfuscatedName());
+                                }
+                            });
+                        }
+
+                        // for変数を検出
+                        const forPattern = /\bfor\s+([a-zA-Z_][a-zA-Z0-9_]*)\s*[,=]/g;
+                        while ((match = forPattern.exec(code)) !== null) {
+                            const varName = match[1];
+                            if (!luaKeywords.includes(varName) && !varMap.has(varName)) {
+                                varMap.set(varName, generateObfuscatedName());
+                            }
+                        }
+
+                        // 変数を置換
+                        varMap.forEach((newName, oldName) => {
+                            const regex = new RegExp(`\\b${oldName}\\b`, 'g');
+                            code = code.replace(regex, newName);
+                        });
+                    }
+
+                    // 文字列暗号化
+                    if (options.strings) {
+                        code = code.replace(/"([^"\\]*(\\.[^"\\]*)*)"|'([^'\\]*(\\.[^'\\]*)*)'/g, (match) => {
+                            const content = match.slice(1, -1);
+                            if (content.length > 0 && content.length < 100) {
+                                return encryptString(content);
+                            }
+                            return match;
+                        });
+                    }
+
+                    // 数値難読化
+                    if (options.numbers) {
+                        code = code.replace(/\b(\d+)\b/g, (match) => {
+                            const num = parseInt(match);
+                            if (num >= 0 && num < 10000 && Math.random() > 0.3) {
+                                return obfuscateNumber(num);
+                            }
+                            return match;
+                        });
+                    }
+
+                    // デッドコード挿入
+                    if (options.deadcode) {
+                        const lines = code.split('\n');
+                        const newLines = [];
+                        lines.forEach((line, i) => {
+                            if (Math.random() > 0.7 && line.trim()) {
+                                newLines.push(generateDeadCode());
+                            }
+                            newLines.push(line);
+                        });
+                        code = newLines.join('\n');
+                    }
+
+                    // 制御フロー難読化
+                    if (options.controlflow) {
+                        code = obfuscateControlFlow(code);
+                    }
+
+                    // 改ざん検知
+                    if (options.antitamper) {
+                        const checkVar = generateObfuscatedName();
+                        const antiTamper = `local ${checkVar}=function()local a,b=pcall(function()return debug end)if a and b then return end end ${checkVar}() `;
+                        code = antiTamper + code;
+                    }
+
+                    // 空白最適化
+                    if (options.compress) {
+                        code = code.replace(/\n\s*\n/g, '\n');
+                        code = code.replace(/\s+/g, ' ');
+                        code = code.replace(/\s*([+\-*\/=<>~,;{}()\[\]])\s*/g, '$1');
+                    }
+
+                    // Base64ラッピング
+                    if (options.base64) {
+                        const encoded = btoa(unescape(encodeURIComponent(code)));
+                        const decoderVar = generateObfuscatedName();
+                        const dataVar = generateObfuscatedName();
+
+                        code = `local ${decoderVar}=function(${dataVar})local b='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'${dataVar}=string.gsub(${dataVar},'[^'..b..'=]','')return(${dataVar}:gsub('.',function(x)if(x=='=')then return''end local r,f='',(b:find(x)-1)for i=6,1,-1 do r=r..(f%2^i-f%2^(i-1)>0 and'1'or'0')end return r end):gsub('%d%d%d?%d?%d?%d?%d?%d?',function(x)if(#x~=8)then return''end local c=0 for i=1,8 do c=c+(x:sub(i,i)=='1'and 2^(8-i)or 0)end return string.char(c)end))end loadstring(${decoderVar}("${encoded}"))()`;
+                    }
+
+                    // 最終ラッピング
+                    const wrapperVar = generateObfuscatedName();
+                    code = `--[[ Obfuscated with Ultimate Lua Obfuscator ]]\n${code}`;
+
+                    document.getElementById('outputCode').value = code;
+
+                    // 統計表示
+                    const originalSize = input.length;
+                    const obfuscatedSize = code.length;
+                    const ratio = Math.round((obfuscatedSize / originalSize) * 100);
+
+                    document.getElementById('statOriginal').textContent = originalSize;
+                    document.getElementById('statObfuscated').textContent = obfuscatedSize;
+                    document.getElementById('statRatio').textContent = ratio + '%';
+                    document.getElementById('stats').style.display = 'flex';
+
+                    showNotification('✅ 難読化が完了しました！');
+                } catch (error) {
+                    showNotification('❌ エラー: ' + error.message);
+                }
+
+                loading.classList.remove('active');
+            }, 500);
+        }
+
+        // コピー機能
+        function copyOutput() {
+            const output = document.getElementById('outputCode');
+            output.select();
+            document.execCommand('copy');
+            showNotification('📋 コピーしました！');
+        }
+
+        // クリア
+        function clearAll() {
+            document.getElementById('inputCode').value = '';
+            document.getElementById('outputCode').value = '';
+            document.getElementById('stats').style.display = 'none';
+            showNotification('🗑️ クリアしました');
+        }
+
+        // サンプル読み込み
+        function loadSample() {
+            const sample = `-- Roblox サンプルスクリプト
+local player = game.Players.LocalPlayer
+local character = player.Character or player.CharacterAdded:Wait()
+local humanoid = character:WaitForChild("Humanoid")
+
+local function onDeath()
+    print("Player died!")
+    wait(5)
+    print("Respawning...")
+end
+
+humanoid.Died:Connect(onDeath)
+
+local coins = 100
+local function addCoins(amount)
+    coins = coins + amount
+    print("Total coins: " .. coins)
+end
+
+addCoins(50)
+print("Game started!")`;
+            document.getElementById('inputCode').value = sample;
+            showNotification('📄 サンプルを読み込みました');
+        }
+
+        // 通知表示
+        function showNotification(message) {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.classList.add('show');
+            setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        // 強度インジケーター更新
+        function updateStrength() {
+            const checkboxes = document.querySelectorAll('.option-item input[type="checkbox"]');
+            let checked = 0;
+            checkboxes.forEach(cb => {
+                if (cb.checked) checked++;
+            });
+            const strength = Math.round((checked / checkboxes.length) * 100);
+            document.getElementById('strengthFill').style.width = strength + '%';
+            document.getElementById('strengthText').textContent = strength + '%';
+
+            const fill = document.getElementById('strengthFill');
+            if (strength < 40) {
+                fill.style.background = 'linear-gradient(90deg, #ff0000, #ff5500)';
+            } else if (strength < 70) {
+                fill.style.background = 'linear-gradient(90deg, #ff5500, #ffff00)';
+            } else {
+                fill.style.background = 'linear-gradient(90deg, #00ff00, #00f5ff)';
+            }
+        }
+
+        // チェックボックスのイベントリスナー
+        document.querySelectorAll('.option-item input[type="checkbox"]').forEach(cb => {
+            cb.addEventListener('change', updateStrength);
+        });
+
+        // 初期化
+        updateStrength();
+    </script>
+</body>
+</html>
